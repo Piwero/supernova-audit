@@ -140,6 +140,12 @@ r=$(new_repo); printf 'GITHUB_TOKEN=ghp_AUDITFIXTURE%s\n' "$(rnd 24)" >"$r/fixtu
 check "named test fixture credential" 0 $? '!credential'
 AUDIT_ALLOWLIST=$WORK/empty.allow run "$r"; check "  ... and flagged without the allowlist" 1 $? critical:credential
 
+r=$(new_repo); id=$(rnd 26 | tr 'A-Z' 'a-z')
+printf 'data:\n  TUK_TUK_1PASSWORD_VAULT_ID: "%s"\n  OP_VAULT_ID: "%s"\n' "$id" "$id" >"$r/vars.yaml"; commit "$r"; run "$r"
+check "1Password vault ID under a key that names it" 0 $? '!credential'
+r=$(new_repo); printf 'data:\n  SERVICE_API_KEY: "%s"\n' "$id" >"$r/vars.yaml"; commit "$r"; run "$r"
+check "  ... the same value under an API key name is still flagged" 1 $? critical:credential
+
 r=$(new_repo --no-license); run "$r"
 check "repo without LICENSE" 1 $? medium:license-missing
 run "$r" --fail-on=high
