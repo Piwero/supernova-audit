@@ -1,0 +1,18 @@
+# Consumed from other repos' .pre-commit-config.yaml, pinned by tag:
+#
+#   - repo: https://github.com/Piwero/supernova-audit
+#     rev: v1.0.0
+#     hooks:
+#       - id: audit-publication
+#
+# Default: fast mode, fail on high and critical (secrets, state, third-party
+# emails). A repo being prepared for publication overrides the args with
+# ['--mode=fast'] so a missing LICENSE blocks too.
+- id: audit-publication
+  name: audit-publication (secrets, Terraform state, third-party emails)
+  entry: audit-publication.sh .
+  args: [--mode=fast, --fail-on=high]
+  language: script
+  pass_filenames: false
+  always_run: true
+  stages: [pre-commit]

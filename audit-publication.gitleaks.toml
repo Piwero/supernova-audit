@@ -1,0 +1,27 @@
+# Gitleaks rules for scripts/audit-publication.sh: the default rule set plus
+# the credential shapes from the spec's audit that the defaults miss
+# (specs/public-release.md, CRITICAL-2). The audit always passes this file with
+# --config, so a .gitleaks.toml inside the audited repo cannot weaken it.
+
+title = "supernova audit-publication"
+
+[extend]
+useDefault = true
+
+# Tailscale auth, API and OAuth client keys. Not in the default set: the three
+# live auth keys inside terraform-proxmox-supernova's plan files had this shape.
+[[rules]]
+id = "tailscale-key"
+description = "Tailscale auth, API or OAuth client key"
+regex = '''\btskey-[a-z]+-[A-Za-z0-9]{6,}-[A-Za-z0-9]{16,}'''
+keywords = ["tskey-"]
+
+# cloud-init plain_text_passwd with a literal value, including inside the
+# escaped user_data string of a plan or state file. A ${...} interpolation is
+# not a literal, so a leading $ is not matched.
+[[rules]]
+id = "cloud-init-plain-text-passwd"
+description = "cloud-init plain_text_passwd with a literal value"
+regex = '''plain_text_passwd\\?["']?\s*[:=]\s*\\?["']?([^\s"'\\$]{4,})'''
+secretGroup = 1
+keywords = ["plain_text_passwd"]

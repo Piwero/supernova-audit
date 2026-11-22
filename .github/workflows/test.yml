@@ -1,0 +1,24 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.21.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install gitleaks
+        run: |
+          f=gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+          base=https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}
+          curl -fsSLO "$base/$f" -O "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " $f\$" gitleaks_${GITLEAKS_VERSION}_checksums.txt | sha256sum -c -
+          tar -xzf "$f" gitleaks && sudo install gitleaks /usr/local/bin/
+      - run: bash tests/audit-publication.test.sh
+      - name: Audit this repo (full history)
+        run: bash audit-publication.sh . --mode=full
