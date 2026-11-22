@@ -38,6 +38,7 @@ email	(@|\.)(example\.(com|org|net)|example|test|invalid|localhost)$	RFC 2606 re
 email	\.(png|jpe?g|gif|svg|webp|ico|js|mjs|css|map|json|ya?ml|md|txt|html?|woff2?)$	Asset name with an @ (icon@2x.png), not an address
 email	@([A-Za-z0-9-]+\.)*(ts\.net|local|lan|internal|home\.arpa)$	SSH user@host target on a tailnet (MagicDNS) or LAN-only name: no mailbox, not a person
 email	@[A-Za-z0-9-]+\.(service|timer|socket|target|mount|path)$	systemd template unit instance (pgbackrest@diff.service), not an address
+email	@dmarc-reports\.cloudflare\.net$	Cloudflare DMARC report mailbox in a published _dmarc TXT record: a service inbox, not a person
 
 # --- identifiers that are not credentials ---------------------------------
 match	(^|[^A-Z0-9_])(OP_VAULT_ID|OP_ITEM_[A-Z0-9_]+|[A-Z0-9_]*1PASSWORD_[A-Z0-9_]*(VAULT|ITEM)_ID)"?[[:space:]]*[:=]	1Password vault or item UUID under a key that names it: an identifier, useless without the Connect token (gitops-homelab-private cluster-vars, meta#12)
