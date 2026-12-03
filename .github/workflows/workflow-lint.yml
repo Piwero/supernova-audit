@@ -53,3 +53,7 @@ jobs:
       # Offline: no GitHub token is needed or passed to the linter.
       - name: zizmor
         run: zizmor --offline --no-progress --min-severity medium .github
+
+      # Token rights, SHA pins and PR-ref fetch in the audit (#408, #445).
+      - name: workflow policy
+        run: bash .github/scripts/check-workflow-policy.sh
