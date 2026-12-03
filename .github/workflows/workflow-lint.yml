@@ -1,0 +1,55 @@
+name: workflow-lint
+
+# Lints the workflows themselves (supernova-meta#408): actionlint for syntax and
+# expressions, zizmor for unpinned actions, token rights and injection. Both
+# binaries are downloaded at a pinned version and checked against a pinned
+# sha256, never run from a floating tag.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: actionlint and zizmor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+      ZIZMOR_VERSION: 1.33.1
+      ZIZMOR_SHA256: 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint and zizmor
+        run: |
+          bin="$RUNNER_TEMP/lint-bin"
+          mkdir -p "$bin"
+          cd "$RUNNER_TEMP"
+          a="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/$a"
+          echo "$ACTIONLINT_SHA256  $a" | sha256sum -c -
+          tar -xzf "$a" -C "$bin" actionlint
+          z="zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSLO "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/$z"
+          echo "$ZIZMOR_SHA256  $z" | sha256sum -c -
+          tar -xzf "$z" -C "$bin" zizmor
+          echo "$bin" >>"$GITHUB_PATH"
+
+      # shellcheck and pyflakes are left off so the result does not depend on
+      # what the runner image happens to have installed.
+      - name: actionlint
+        run: actionlint -shellcheck= -pyflakes= -color
+
+      # Offline: no GitHub token is needed or passed to the linter.
+      - name: zizmor
+        run: zizmor --offline --no-progress --min-severity medium .github
