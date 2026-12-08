@@ -112,6 +112,14 @@ check "token inside archive in history only" 1 $? critical:archive-credential
 r=$(new_repo); mkplan "$r/tfplan_ollama" "$(ts_key)"; commit "$r"; run "$r"
 check "plan file, unconventional name, no extension" 1 $? critical:archive-credential
 
+# An "at" entry pins one commit: the same file name in another commit stays flagged.
+r=$(new_repo); mkplan "$r/destroy-k3s.tfplan" "$(ts_key)"; commit "$r"
+h=$(git -C "$r" rev-parse --short=12 HEAD); git -C "$r" rm -q destroy-k3s.tfplan; commit "$r" remove
+printf 'at\t^%s:destroy-k3s\\.tfplan!\tpinned test entry\n' "$h" >"$WORK/at.allow"
+AUDIT_ALLOWLIST=$WORK/at.allow run "$r"; check "at entry hides the pinned commit's plan" 0 $? '!archive-credential'
+r2=$(new_repo); mkplan "$r2/destroy-k3s.tfplan" "$(ts_key)"; commit "$r2"; git -C "$r2" rm -q destroy-k3s.tfplan; commit "$r2" remove
+AUDIT_ALLOWLIST=$WORK/at.allow run "$r2"; check "  ... but not the same file in another commit" 1 $? critical:archive-credential
+
 r=$(new_repo); state_json 3 >"$r/terraform.tfstate"
 commit "$r" add; git -C "$r" rm -q terraform.tfstate; commit "$r" remove; run "$r"
 check "state file tracked in history" 1 $? critical:terraform-state

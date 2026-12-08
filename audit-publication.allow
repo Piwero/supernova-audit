@@ -7,6 +7,8 @@
 #   secret  tested against the credential value a credential rule found
 #   match   tested against the whole matched text (key name and value)
 #   path    tested against the repo-relative path (archive member: path!member)
+#   at      tested against "<12-char commit>:<path>": pins one commit, for history
+#           that cannot be rewritten (closed PR refs). Never use path for those.
 #   email   tested against an address the third-party-email rule found
 #
 # An entry with no justification is an invocation error (exit 2). Say why the
@@ -42,3 +44,19 @@ email	@dmarc-reports\.cloudflare\.net$	Cloudflare DMARC report mailbox in a publ
 
 # --- identifiers that are not credentials ---------------------------------
 match	(^|[^A-Z0-9_])(OP_VAULT_ID|OP_ITEM_[A-Z0-9_]+|[A-Z0-9_]*1PASSWORD_[A-Z0-9_]*(VAULT|ITEM)_ID)"?[[:space:]]*[:=]	1Password vault or item UUID under a key that names it: an identifier, useless without the Connect token (gitops-homelab-private cluster-vars, meta#12)
+
+# --- closed PR refs that cannot be purged (supernova-meta W1-09) ----------
+# GitHub keeps refs/pull/*/head read-only, so a leaked commit in a closed PR
+# stays reachable. Each "at" entry names the exact commit, so it hides nothing
+# in any other commit or repo. Checked 2026-12-08: the Tailscale auth key ids
+# are not among the live keys, and the owner rotated the NVIDIA key and the
+# cloud-init password.
+at	^c4b0ff35d7e0:tfplan(-destroy-oci-monitoring)?!	terraform-oci-supernova: committed plan files in closed PRs 28-34; Tailscale key already revoked, nothing live
+at	^b27e090efea8:tests/module_oci\.tftest\.hcl$	terraform-oci-supernova: k3s_mysql_db_password literal in a terraform test fixture (closed PR 8), not a deployed credential
+at	^(2bb9140a8f9c|cb760a430f67|db89acefa0cb):[^!]*\.tfplan!	terraform-proxmox-supernova: committed plan files in closed PRs 15-97; Tailscale keys revoked, NVIDIA key and cloud-init password rotated 2026-12-08
+at	^023017ba1ee4:tfplan_ollama!	terraform-proxmox-supernova: committed plan file in a closed PR; same credentials, all rotated or revoked
+at	^(08240a314132|5dad5b335d03|b405b0619ed4|bbfa0edca709|da8d9bc19aab|f55f120d53b7|fce365eb982f):	terraform-proxmox-supernova: Tailscale auth keys in old config files (key ids k2SHiQoniV, kHVNK91y9q, k5BQ2JpPC1), none live
+at	^b46e74687a80:(cloud-init/base\.tpl\.yaml|vms/k3s-example/config\.yaml)$	terraform-proxmox-supernova: old cloud-init password literal, replaced by TF_VAR_cloud_init_password and rotated 2026-12-08
+at	^(112be50ba36e|e4c80e283fc0|84e13114f6c1|cccb4dee82a4|2170285b4267|da4f67a15252|9752ea8c761e|9dabda7f9c3a):	terraform-proxmox-supernova: more copies of the same three dead Tailscale auth key ids (k2SHiQoniV, kHVNK91y9q, k5BQ2JpPC1) in old config and cloud-init files
+at	^eb6aeb80a622:(cloud-init/base\.tpl\.yaml|vms/k3s-example/config\.yaml)$	terraform-proxmox-supernova: second copy of the old cloud-init password literal, rotated 2026-12-08
+at	^579f8d85fe50:cloud-init/base\.tpl\.yaml$	terraform-proxmox-supernova: Tailscale auth key in an old file of a closed PR ref; key ids k2SHiQoniV,k5BQ2JpPC1 are not live
