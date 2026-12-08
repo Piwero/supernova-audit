@@ -86,8 +86,8 @@ while IFS= read -r line || [[ -n $line ]]; do
   lineno=$((lineno + 1))
   [[ $line =~ ^[[:space:]]*(#|$) ]] && continue
   IFS=$'\t' read -r kind re why <<<"$line"
-  case $kind in secret|match|path|email) ;;
-    *) die "$ALLOW_FILE:$lineno: unknown kind '$kind' (use secret, match, path or email, TAB-separated)" ;;
+  case $kind in secret|match|path|email|at) ;;
+    *) die "$ALLOW_FILE:$lineno: unknown kind '$kind' (use secret, match, path, email or at, TAB-separated)" ;;
   esac
   [[ -n ${re:-} && -n ${why//[[:space:]]/} ]] \
     || die "$ALLOW_FILE:$lineno: needs a pattern and a justification, TAB-separated"
@@ -176,6 +176,7 @@ parse_gl() {
     allowed secret "$secret" && continue
     allowed match "$match" && continue
     allowed path "$path" && continue
+    allowed at "${commit:0:12}:$path" && continue
     add critical "$2" "${commit:0:12}" "$path" "$(redact "$secret")" "$rid$6"
   done <"$1"
 }
@@ -239,6 +240,7 @@ handle_scan() {
     loc=$("$resolver" "$key" "$kind"); commit=${loc%%$'\t'*}; path=${loc#*$'\t'}
     [[ -z $path ]] && continue
     allowed path "$path" && continue
+    allowed at "${commit:0:12}:$path" && continue
     case $kind in
       STATE) add critical terraform-state "$commit" "$path" "-" "state signature (terraform_version, lineage)" ;;
       EMAIL)

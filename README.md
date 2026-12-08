@@ -27,7 +27,8 @@ invocation error. Needs bash 4+, git, [gitleaks](https://github.com/gitleaks/git
 | `private-address` | info |
 
 Suppressions live in `audit-publication.allow`: one per line, with a required
-justification. Point `AUDIT_ALLOWLIST` at another file to override it.
+justification. The `at` kind pins an entry to one `<commit>:<path>`, for history
+that cannot be rewritten (closed PR refs); never use `path` for that. Point `AUDIT_ALLOWLIST` at another file to override it.
 
 ## As a pre-commit hook
 
