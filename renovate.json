@@ -1,0 +1,65 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "supernova-meta#437 (F9). Update PRs for actions and image digests: grouped, on a schedule, never merged by Renovate. Works the same under the hosted Renovate app and the self-hosted run (gitops-homelab-supernova, infrastructure/base/renovate).",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "timezone": "Europe/London",
+  "schedule": [
+    "before 7am on monday"
+  ],
+  "automerge": false,
+  "platformAutomerge": false,
+  "prConcurrentLimit": 4,
+  "prHourlyLimit": 2,
+  "labels": [
+    "dependencies"
+  ],
+  "commitMessagePrefix": "chore(deps):",
+  "dependencyDashboard": true,
+  "dependencyDashboardApproval": false,
+  "ignorePaths": [
+    ".worktrees/**"
+  ],
+  "enabledManagers": [
+    "github-actions",
+    "pre-commit"
+  ],
+  "packageRules": [
+    {
+      "description": "Weekly group: GitHub Actions (kept pinned by commit SHA, the version stays in the trailing comment).",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "github actions",
+      "pinDigests": true
+    },
+    {
+      "description": "Weekly group: pre-commit hook revisions.",
+      "matchManagers": [
+        "pre-commit"
+      ],
+      "groupName": "pre-commit hooks"
+    },
+    {
+      "description": "Major versions stay one PR each, labelled, so a breaking bump is never hidden in a group.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": null,
+      "addLabels": [
+        "major"
+      ]
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": [
+      "security"
+    ],
+    "schedule": [
+      "at any time"
+    ]
+  }
+}
